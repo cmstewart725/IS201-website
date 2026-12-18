@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>13.1 Dash | My Running Journey</title>
+<style>
+    :root {
+        --mocha: #795B4C;
+        --dark: #5B4135;
+        --ivory: #F8F5F1;
+        --blue: #B8D8EB;
+        --ink: #403934;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--ivory); color: var(--ink); font-family: Arial, Helvetica, sans-serif; line-height: 1.5; }
+    a { color: inherit; }
+    nav { background: var(--mocha); color: white; padding: 16px max(5%, calc((100% - 1120px)/2)); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    nav a { text-decoration: none; }
+    nav .brand { font-family: Georgia, serif; font-size: 21px; font-weight: bold; }
+    nav .back { font-size: 14px; }
+    nav a:hover { color: var(--blue); }
+    main { max-width: 1120px; margin: 0 auto; padding: 29px 24px 42px; }
+    header { margin-bottom: 22px; }
+    header h1 { font-family: Georgia, serif; font-size: clamp(34px,5vw,53px); letter-spacing: -1.6px; font-weight: normal; margin: 0 0 4px; color: var(--dark); }
+    header p { margin: 0; color: #725D52; font-size: 16px; }
+    .game { background: white; border: 1px solid #E3D6CB; border-radius: 18px; overflow: hidden; box-shadow: 0 14px 35px rgba(91,65,53,.10); }
+    .hud { display: grid; grid-template-columns: 1fr 1fr 1fr 1.5fr; gap: 16px; align-items: center; padding: 17px 22px; }
+    .stat { display: flex; flex-direction: column; gap: 3px; }
+    .stat span, .progress-label { font-size: 12px; font-weight: bold; color: #725D52; }
+    .stat strong { font-size: 25px; color: var(--dark); font-variant-numeric: tabular-nums; line-height: 1; }
+    .progress-label { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+    .progress-bg { background: #EFE8E2; height: 10px; border-radius: 20px; overflow: hidden; }
+    #progress { height: 100%; width: 0; background: linear-gradient(90deg, #B8D8EB, #6AA9C8); border-radius: 20px; transition: width .12s linear; }
+    .stage { position: relative; overflow: hidden; background: #C8E5EE; }
+    canvas { width: 100%; height: auto; display: block; touch-action: manipulation; }
+    .overlay { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; background: rgba(64,57,52,.22); padding: 12px; }
+    .overlay[hidden] { display: none; }
+    .message { width: min(440px, 96%); background: rgba(255,255,255,.97); padding: clamp(15px,3vw,30px); text-align: center; border-radius: 16px; box-shadow: 0 12px 35px rgba(64,57,52,.22); border: 1px solid #E8DDD4; }
+    .message h2 { font-family: Georgia, serif; font-size: clamp(22px,3.5vw,34px); font-weight: normal; line-height: 1.15; color: var(--dark); margin: 0 0 10px; }
+    .message p { font-size: 14px; color: #725D52; margin: 0 auto 18px; max-width: 310px; }
+    .medal { display: none; font-size: 52px; line-height: 1; margin: 0 auto 12px; }
+    .message.win .medal { display: block; animation: medal-in .6s ease-out both; }
+    @keyframes medal-in { from { transform: scale(.3) rotate(-25deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+    button { font: inherit; font-weight: bold; cursor: pointer; border: 0; padding: 11px 22px; border-radius: 8px; background: var(--mocha); color: white; transition: background .15s, transform .15s; }
+    button:hover { background: var(--dark); }
+    button:active { transform: translateY(2px); }
+    button:focus-visible, a:focus-visible { outline: 3px solid #4389B3; outline-offset: 3px; }
+    .controls { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 15px 22px; }
+    .controls p { margin: 0; color: #725D52; font-size: 14px; }
+    .key { display: inline-block; background: #F2EDE8; border: 1px solid #DCCEC1; border-bottom-width: 3px; color: var(--dark); padding: 1px 7px; border-radius: 5px; font-weight: bold; }
+    #jumpButton { background: var(--blue); color: #294F66; min-width: 118px; touch-action: manipulation; }
+    #jumpButton:hover { background: #A0C9E1; }
+    .footnote { font-size: 13px; color: #725D52; text-align: center; padding-top: 15px; }
+    @media(max-width: 650px) {
+        main { padding: 18px 12px 28px; }
+        .hud { grid-template-columns: repeat(3,1fr); gap: 11px; padding: 14px; }
+        .race-progress { grid-column: 1/-1; }
+        .stat strong { font-size: 21px; }
+        .controls { padding: 12px; }
+        .controls p { font-size: 12px; }
+        .message { padding: 12px; }
+        .message p { margin-bottom: 9px; font-size: 12px; }
+        .message h2 { margin-bottom: 7px; }
+        .medal { font-size: 32px; margin-bottom: 4px; }
+        .message button { padding: 7px 16px; font-size: 13px; }
+    }
+    @media(prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<nav>
+    <a class="brand" href="scratch.html">My 13.1 Journey</a>
+    <a class="back" href="scratch.html">← Back to my running journey</a>
+</nav>
+<main>
+    <header>
+        <h1>13.1 Dash</h1>
+        <p>Dodge the beach obstacles, keep up with the pace, and reach the finish line in 30 seconds.</p>
+    </header>
+
+    <div class="game">
+        <div class="hud" aria-label="Race statistics">
+            <div class="stat"><span>Time remaining</span><strong id="time">0:30</strong></div>
+            <div class="stat"><span>Obstacles cleared</span><strong id="cleared">0</strong></div>
+            <div class="stat"><span>Speed</span><strong id="speed">2.0×</strong></div>
+            <div class="race-progress">
+                <div class="progress-label"><span>Race progress</span><span id="percent">0%</span></div>
+                <div class="progress-bg" role="progressbar" aria-label="Race progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div id="progress"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stage">
+            <canvas id="track" width="1000" height="460" aria-label="Animated running game with a cartoon runner, track and approaching beach obstacles"></canvas>
+            <div class="overlay" id="overlay">
+                <div class="message" id="message">
+                    <div class="medal" aria-hidden="true">🏅</div>
+                    <h2 id="messageTitle">Ready, set, run!</h2>
+                    <p id="messageText">Press the up arrow to jump over each beach obstacle. Make it to the finish line without hitting one.</p>
+                    <button id="startButton">Start race</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <p>Jump with <span class="key">↑</span> or <span class="key">Space</span>. On a phone, tap Jump.</p>
+            <button id="jumpButton" aria-label="Jump over an obstacle">↑ Jump</button>
+        </div>
+    </div>
+    <p class="footnote">An original game inspired by my half marathon journey.</p>
+</main>
+
+<script>
+(() => {
+    "use strict";
+    const canvas = document.querySelector("#track");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height, GROUND = 366;
+    const RUNNER_X = 151, DURATION = 30, BASE_SPEED = 490, MAX_SPEED = 1050;
+    const overlay = document.querySelector("#overlay");
+    const message = document.querySelector("#message");
+    const title = document.querySelector("#messageTitle");
+    const messageText = document.querySelector("#messageText");
+    const startButton = document.querySelector("#startButton");
+    const jumpButton = document.querySelector("#jumpButton");
+    const timeText = document.querySelector("#time");
+    const clearedText = document.querySelector("#cleared");
+    const speedText = document.querySelector("#speed");
+    const percentText = document.querySelector("#percent");
+    const progress = document.querySelector("#progress");
+    const progressBg = progress.parentElement;
+
+    let state = "ready", elapsed = 0, speed = BASE_SPEED, distance = 0;
+    let elevation = 0, velocity = 0, cleared = 0, hurdles = [];
+    let nextSpawn = 0, lastTime = 0, runPhase = 0, finishAnimation = 0;
+    let confetti = [], obstacleQueue = [];
+
+    // Distinct obstacles, shuffled once each race, without replacement.
+    const obstacles = [
+        {kind:"bike",label:"Bicycle",width:76,height:52},
+        {kind:"kid",label:"Ice cream",width:39,height:80},
+        {kind:"dog",label:"Dog",width:72,height:48},
+        {kind:"surfboard",label:"Surfboard",width:63,height:58},
+        {kind:"ball",label:"Beach ball",width:43,height:43},
+        {kind:"castle",label:"Sandcastle",width:67,height:45},
+        {kind:"cooler",label:"Cooler",width:51,height:42},
+        {kind:"bucket",label:"Beach bucket",width:40,height:40},
+        {kind:"skateboard",label:"Skateboard",width:75,height:18},
+        {kind:"umbrella",label:"Beach umbrella",width:75,height:73},
+        {kind:"gull",label:"Seagull",width:58,height:39},
+        {kind:"crab",label:"Crab",width:53,height:29},
+        {kind:"board",label:"Boogie board",width:44,height:49},
+        {kind:"bag",label:"Beach bag",width:47,height:51},
+        {kind:"cone",label:"Traffic cone",width:39,height:46},
+        {kind:"chair",label:"Beach chair",width:60,height:58},
+        {kind:"float",label:"Pool float",width:53,height:42},
+        {kind:"kite",label:"A fallen kite",width:49,height:56}
+    ];
+    const palette = ["#B8D8EB", "#EABF6D", "#FFFFFF", "#795B4C", "#E8A7A0"];
+
+    function roundRect(x, y, w, h, radius, color, stroke) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, radius);
+        ctx.fillStyle = color;
+        ctx.fill();
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+    }
+
+    function ellipse(x, y, rx, ry, color, rotation = 0) {
+        ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2);
+        ctx.fillStyle = color; ctx.fill();
+    }
+
+    function line(points, color, width) {
+        ctx.beginPath(); ctx.moveTo(points[0][0], points[0][1]);
+        for (const point of points.slice(1)) ctx.lineTo(point[0], point[1]);
+        ctx.strokeStyle = color; ctx.lineWidth = width;
+        ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
+    }
+
+    function cloud(x, y, scale) {
+        ctx.save(); ctx.translate(x,y); ctx.scale(scale,scale);
+        ellipse(0, 5, 32, 14, "#FFFFFFC2");
+        ellipse(-18, 0, 19, 15, "#FFFFFFC2");
+        ellipse(3, -10, 24, 21, "#FFFFFFC2");
+        ellipse(28, 4, 23, 15, "#FFFFFFC2");
+        ctx.restore();
+    }
+
+    function palm(x, y, size) {
+        ctx.save(); ctx.translate(x,y); ctx.scale(size,size);
+        line([[0,0],[5,-28],[1,-58],[-5,-91]], "#A27E62", 8);
+        const c = "#648E82";
+        for (let i=0;i<6;i++) {
+            const a = .2 + i*.46;
+            ctx.save(); ctx.translate(-5,-92); ctx.rotate(a - 1.38);
+            ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(21,-36,49,-4);
+            ctx.quadraticCurveTo(23,-15,0,0); ctx.fillStyle=c; ctx.fill();
+            ctx.restore();
+        }
+        ctx.restore();
+    }
+
+    function drawScenery() {
+        const sky = ctx.createLinearGradient(0,0,0,245);
+        sky.addColorStop(0,"#B8D8EB"); sky.addColorStop(1,"#E8F2F4");
+        ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+        ellipse(820,70,37,37,"#FFF2C9");
+        cloud(135-(distance*.018)%1200,63,.86);
+        cloud(460-(distance*.012)%1200,95,1.1);
+        cloud(710-(distance*.016)%1200,43,.6);
+        cloud(1280-(distance*.018)%1200,63,.86);
+
+        ctx.fillStyle="#A7C7C9"; ctx.beginPath(); ctx.moveTo(0,207);
+        ctx.lineTo(0,151); ctx.quadraticCurveTo(83,91,163,169);
+        ctx.quadraticCurveTo(230,130,315,184); ctx.lineTo(460,207); ctx.closePath(); ctx.fill();
+        ctx.fillStyle="#A5CAD8"; ctx.fillRect(0,203,W,66);
+        for(let row=0;row<3;row++){
+            for(let i=-1;i<10;i++){
+                const x=i*130-(distance*.09)%130+row*35;
+                line([[x,214+row*17],[x+62,214+row*17]],"#E4F0F3",2);
+            }
+        }
+        // A distant coastal pier.
+        const px=705-(distance*.035)%1250;
+        for(const x0 of [px,px+1250]){
+            ctx.fillStyle="#8D9C9B";
+            ctx.fillRect(x0,215,260,7);
+            for(let i=0;i<9;i++)ctx.fillRect(x0+12+i*29,222,3,35);
+            ctx.fillRect(x0+201,196,36,19);
+            ctx.beginPath();ctx.moveTo(x0+195,196);ctx.lineTo(x0+219,182);ctx.lineTo(x0+243,196);ctx.fill();
+        }
+        ctx.fillStyle="#E7D5BD";ctx.fillRect(0,269,W,56);
+        for(let i=-1;i<5;i++)palm(i*260+92-(distance*.27)%260,322,.57+(i%2)*.08);
+        ctx.fillStyle="#CBAE94";ctx.fillRect(0,322,W,H-322);
+        ctx.fillStyle="#B99C84";ctx.fillRect(0,398,W,H-398);
+        ctx.fillStyle="#A98B74";ctx.fillRect(0,455,W,5);
+        ctx.fillStyle="#F9EEE3";ctx.fillRect(0,329,W,4);
+        ctx.fillStyle="#EBD8C5";ctx.fillRect(0,397,W,3);
+        for(let i=-1;i<13;i++){
+            const x=i*106-(distance*.95)%106;
+            roundRect(x,417,47,4,2,"#E8D9C9");
+        }
+    }
+
+    // All obstacles are original cartoon artwork drawn on the canvas.
+    function drawHurdle(h) {
+        ctx.save();
+        ctx.translate(h.x+h.width/2, GROUND);
+        const w=h.width, ht=h.height;
+        ellipse(0,3,w*.44,4,"#765B443C");
+        const blue="#82B6D6", cream="#FFF8E9", dark="#5B4135";
+        const coral="#E59D8B", sand="#D8B789", ink="#41484A";
+        const pale="#CFE6F1";
+        function polygon(points,color,stroke) {
+            ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
+            for(const p of points.slice(1))ctx.lineTo(p[0],p[1]);
+            ctx.closePath();ctx.fillStyle=color;ctx.fill();
+            if(stroke){ctx.lineWidth=1.5;ctx.strokeStyle=stroke;ctx.stroke();}
+        }
+        switch(h.kind) {
+            case "bike": {
+                for(const x of [-25,25]){
+                    ellipse(x,-14,14,14,ink);ellipse(x,-14,11,11,"#F9EDE2");
+                    for(let j=0;j<5;j++){let a=j*Math.PI/2.5;line([[x,-14],[x+Math.cos(a)*10,-14+Math.sin(a)*10]],"#C5BBB2",1);}
+                }
+                line([[-25,-14],[-10,-37],[6,-14],[-25,-14],[-13,-35],[16,-35],[6,-14],[25,-14],[18,-44]],blue,4);
+                line([[-16,-41],[-5,-41]],dark,5);
+                line([[18,-44],[15,-49],[25,-49]],dark,3);
+                ellipse(6,-14,3,3,dark);
+                break;
+            }
+            case "kid": {
+                // A smiling kid carrying a strawberry ice cream.
+                const skin="#EAB18D";
+                line([[-7,-23],[-9,-6]],skin,7);line([[6,-23],[8,-6]],skin,7);
+                line([[-10,-2],[-3,-2]],cream,6);line([[8,-2],[15,-2]],cream,6);
+                roundRect(-13,-29,26,13,4,"#6296B9");
+                roundRect(-14,-49,28,25,7,coral);
+                line([[-11,-44],[-18,-31]],skin,7);
+                line([[12,-44],[19,-35],[22,-49]],skin,7);
+                polygon([[17,-51],[26,-51],[22,-39]],"#BF9060");
+                ellipse(21,-54,7,7,"#F7B5BF");
+                ellipse(0,-61,14,14,"#8B5F45");
+                ellipse(1,-59,11,11,skin);
+                ellipse(-4,-62,1.4,1.5,ink);ellipse(6,-62,1.4,1.5,ink);
+                line([[-2,-55],[2,-54],[5,-56]],"#A25850",1.4);
+                ctx.beginPath();ctx.moveTo(-12,-63);ctx.quadraticCurveTo(-10,-79,9,-73);
+                ctx.quadraticCurveTo(14,-68,11,-64);ctx.quadraticCurveTo(2,-71,-3,-67);
+                ctx.quadraticCurveTo(-7,-63,-12,-63);ctx.fillStyle="#8B5F45";ctx.fill();
+                break;
+            }
+            case "dog": {
+                const stride=Math.sin(elapsed*28)*7, fur="#BD8B62";
+                line([[-17,-16],[-20+stride,-3]],"#9D6948",6);
+                line([[12,-16],[14-stride,-3]],"#9D6948",6);
+                ellipse(0,-22,22,12,fur);ellipse(-4,-20,10,8,cream);
+                line([[-19,-26],[-30,-36],[-32,-29]],fur,6);
+                ellipse(20,-30,13,13,fur);
+                ellipse(14,-37,5,10,"#9D6948",-.45);
+                ellipse(28,-25,9,6,cream);ellipse(35,-27,3.5,3,ink);
+                ellipse(24,-33,2,2,ink);
+                line([[12,-23],[16,-18]],blue,3);
+                line([[-12,-17],[-11-stride,-3]],fur,7);
+                line([[11,-17],[16+stride,-3]],fur,7);
+                break;
+            }
+            case "surfboard": {
+                ctx.save();ctx.translate(0,-29);ctx.rotate(.68);
+                ctx.beginPath();ctx.moveTo(0,-34);ctx.bezierCurveTo(18,-22,20,8,0,34);
+                ctx.bezierCurveTo(-20,8,-18,-22,0,-34);ctx.fillStyle=cream;ctx.fill();ctx.strokeStyle=dark;ctx.lineWidth=2;ctx.stroke();
+                line([[0,-24],[0,24]],blue,7);line([[-7,-16],[-7,16]],coral,2.5);
+                polygon([[5,17],[13,34],[3,26]],dark);
+                ctx.restore();break;
+            }
+            case "ball": {
+                ellipse(0,-21,21,21,cream);ctx.save();
+                ctx.beginPath();ctx.arc(0,-21,21,0,Math.PI*2);ctx.clip();
+                for(let j=0;j<6;j++){
+                    ctx.save();ctx.translate(0,-21);ctx.rotate(j*Math.PI/3);
+                    ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(10,-6,18,-20);ctx.lineTo(-4,-23);ctx.quadraticCurveTo(-8,-8,0,0);ctx.fillStyle=[coral,blue,"#E8C773"][j%3];ctx.fill();ctx.restore();
+                }
+                ctx.restore();ellipse(0,-21,4,4,cream);break;
+            }
+            case "castle": {
+                roundRect(-31,-22,62,22,3,sand);roundRect(-28,-39,19,39,2,sand);
+                roundRect(9,-39,19,39,2,sand);roundRect(-12,-30,24,30,2,"#E4C69C");
+                for(const x of [-28,-16,9,21])roundRect(x,-45,7,9,1,"#E4C69C");
+                roundRect(-7,-17,14,17,7,"#A77D56");
+                line([[0,-30],[0,-43]],dark,2);polygon([[0,-43],[15,-39],[0,-35]],coral);
+                break;
+            }
+            case "cooler": {
+                roundRect(-24,-34,48,34,6,blue,dark);roundRect(-26,-41,52,10,3,cream,dark);
+                line([[-16,-35],[-16,-15],[16,-15],[16,-35]],dark,3);
+                roundRect(-5,-27,10,4,2,cream);break;
+            }
+            case "bucket": {
+                polygon([[-18,-32],[18,-32],[12,0],[-12,0]],coral,dark);
+                ellipse(0,-32,19,5,"#F6C6B6");ctx.beginPath();ctx.arc(0,-27,14,Math.PI,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle=cream;ctx.stroke();
+                line([[8,-22],[15,-39]],dark,3);roundRect(11,-41,9,6,3,blue);
+                break;
+            }
+            case "skateboard": {
+                for(const x of [-24,24])ellipse(x,-5,5,5,ink);
+                line([[-34,-13],[-25,-8],[25,-8],[34,-13]],blue,6);
+                line([[-27,-10],[27,-10]],dark,2);break;
+            }
+            case "umbrella": {
+                line([[0,-1],[0,-61]],dark,4);
+                ctx.beginPath();ctx.moveTo(-36,-40);ctx.quadraticCurveTo(-27,-75,0,-72);
+                ctx.quadraticCurveTo(30,-72,36,-40);ctx.quadraticCurveTo(18,-46,0,-40);
+                ctx.quadraticCurveTo(-18,-46,-36,-40);ctx.fillStyle=blue;ctx.fill();ctx.strokeStyle=dark;ctx.lineWidth=2;ctx.stroke();
+                ctx.beginPath();ctx.moveTo(0,-72);ctx.quadraticCurveTo(-20,-61,-15,-42);ctx.lineTo(15,-42);ctx.quadraticCurveTo(20,-61,0,-72);ctx.fillStyle=cream;ctx.fill();
+                break;
+            }
+            case "gull": {
+                ellipse(0,-17,19,10,cream,-.1);
+                ellipse(17,-25,10,10,cream);polygon([[23,-27],[34,-24],[23,-22]],"#E4B35D");
+                ellipse(20,-28,1.5,1.5,ink);
+                polygon([[-16,-16],[-29,-26],[-11,-26],[-3,-15]],"#B2C2C7");
+                line([[2,-8],[-1,0],[-6,0]],"#D59F57",2);
+                line([[11,-9],[12,0],[17,0]],"#D59F57",2);
+                break;
+            }
+            case "crab": {
+                for(const dir of [-1,1]){
+                    for(let i=0;i<3;i++){line([[dir*9,-15+i*3],[dir*(17+i*2),-13+i*2],[dir*(20+i*2),-4]],"#C47762",3);}
+                    line([[dir*12,-18],[dir*21,-23]],coral,5);ellipse(dir*22,-24,7,5,coral,dir*.3);
+                }
+                ellipse(0,-13,17,11,coral);line([[-7,-20],[-7,-27]],coral,3);line([[7,-20],[7,-27]],coral,3);
+                ellipse(-7,-27,3,3,cream);ellipse(7,-27,3,3,cream);
+                ellipse(-7,-27,1.4,1.4,ink);ellipse(7,-27,1.4,1.4,ink);break;
+            }
+            case "board": {
+                ctx.save();ctx.translate(0,-25);ctx.rotate(-.3);roundRect(-17,-24,34,48,12,blue,dark);
+                line([[0,-19],[0,19]],cream,6);line([[-11,0],[11,0]],coral,3);ctx.restore();break;
+            }
+            case "bag": {
+                ctx.beginPath();ctx.arc(0,-30,15,Math.PI,Math.PI*2);ctx.strokeStyle=dark;ctx.lineWidth=4;ctx.stroke();
+                polygon([[-23,-34],[23,-34],[18,0],[-18,0]],sand,dark);
+                for(let i=-13;i<=13;i+=8)line([[i,-29],[i*.8,-3]],"#F1D9B0",2);
+                roundRect(-8,-26,16,12,3,blue);break;
+            }
+            case "cone": {
+                roundRect(-19,-5,38,5,2,ink);polygon([[-15,-5],[15,-5],[5,-44],[-5,-44]],coral,dark);
+                polygon([[-10,-21],[10,-21],[8,-29],[-8,-29]],cream);break;
+            }
+            case "chair": {
+                line([[-24,-1],[-11,-29],[22,-1]],dark,4);
+                line([[-13,-29],[-27,-53]],dark,4);line([[-19,-1],[24,-22],[19,-2]],dark,4);
+                polygon([[-26,-54],[-6,-54],[13,-25],[-11,-25]],blue,dark);
+                polygon([[-11,-25],[23,-25],[19,-17],[-6,-17]],cream,dark);
+                for(let i=0;i<3;i++)line([[-21+i*5,-50],[-5+i*5,-28]],cream,2);
+                break;
+            }
+            case "float": {
+                ellipse(0,-20,26,20,coral);ellipse(0,-20,12,9,"#CBAE94");
+                ellipse(-10,-32,6,3,"#F8D6CB",-.3);break;
+            }
+            case "kite": {
+                polygon([[0,-54],[24,-30],[0,-8],[-24,-30]],blue,dark);
+                polygon([[0,-54],[0,-30],[-24,-30]],cream);
+                polygon([[0,-30],[24,-30],[0,-8]],coral);
+                line([[0,-8],[8,-4],[0,0]],dark,1.5);break;
+            }
+        }
+        ctx.restore();
+    }
+
+    function drawFinish() {
+        if(elapsed<27.2 && state!=="won") return;
+        const x = state==="won" ? RUNNER_X - finishAnimation*130 : RUNNER_X + (DURATION-elapsed)*450;
+        ctx.fillStyle="#FFF6E8";ctx.fillRect(x-4,171,8,GROUND-168);
+        ctx.fillStyle="#5B4135";ctx.fillRect(x-4,GROUND-6,8,6);
+        roundRect(x-97,129,194,53,5,"#5B4135");
+        roundRect(x-93,133,186,45,4,"#FFFFFF");
+        for(let r=0;r<2;r++)for(let i=0;i<18;i++){
+            if((r+i)%2===0)ctx.fillStyle="#5B4135";else ctx.fillStyle="#FFFFFF";
+            ctx.fillRect(x-90+i*10,134+r*9,10,9);
+        }
+        ctx.textAlign="center";ctx.fillStyle="#5B4135";ctx.font="bold 17px Arial";
+        ctx.fillText("FINISH",x,171);
+        // Finish line painted on the track.
+        ctx.fillStyle="#FFFFFF";ctx.fillRect(x-6,333,12,63);
+    }
+
+    function drawRunner(x,y,phase,jumping,winning) {
+        ctx.save();ctx.translate(x,y);
+        const bob = jumping ? 0 : Math.sin(phase*2)*1.8;
+        ctx.translate(0,bob);
+        const skin="#F6BB9B", darkSkin="#D99576", hair="#E8BA58", hairDark="#C99337";
+        const shorts="#795B4C", top="#A9D4EA";
+        // Ponytail swings behind her as she runs.
+        ctx.save();ctx.translate(-15,-114);ctx.rotate(jumping?-.34:Math.sin(phase)*.22-.1);
+        ctx.beginPath();ctx.moveTo(6,-3);ctx.bezierCurveTo(-17,-20,-33,-9,-41,10);
+        ctx.bezierCurveTo(-31,3,-18,23,-7,12);ctx.quadraticCurveTo(3,6,6,-3);
+        ctx.fillStyle=hair;ctx.fill();line([[-2,1],[-15,7],[-29,6]],"#F8D88C",3);ctx.restore();
+        // Animated legs. Back and front legs bend at hip and knee.
+        function leg(a,depth) {
+            const s=Math.sin(a), c=Math.cos(a);
+            const hip=[depth,-43];
+            const knee=jumping?[depth+10+s*7,-24]:[depth+s*22,-22];
+            const foot=jumping?[depth-5+s*12,-13]:[depth+s*33+c*9,Math.min(0,-3-Math.max(0,-c)*14)];
+            line([hip,knee,foot],depth<0?darkSkin:skin,9);
+            line([[hip[0],hip[1]],[knee[0],knee[1]-8]],shorts,11);
+            line([[foot[0]-1,foot[1]-1],[foot[0]+12,foot[1]+1]],"#EFF6F9",8);
+            line([[foot[0],foot[1]+4],[foot[0]+13,foot[1]+4]],"#75AFCB",3);
+        }
+        leg(phase+Math.PI,-5);
+        // Back arm.
+        const armS=jumping?.66:Math.sin(phase);
+        line([[-5,-84],[-13-armS*9,-66],[-7-armS*13,-54]],darkSkin,8);
+        // Runner's torso, slightly leaning forward.
+        ctx.beginPath();ctx.moveTo(-15,-86);ctx.quadraticCurveTo(-4,-94,11,-90);
+        ctx.lineTo(21,-51);ctx.quadraticCurveTo(5,-44,-15,-53);ctx.closePath();
+        ctx.fillStyle=top;ctx.fill();
+        line([[-12,-84],[9,-87]],"#E4F5FB",3);
+        roundRect(-15,-53,32,15,5,shorts);
+        // Front leg and arm.
+        leg(phase,4);
+        const forward = winning ? 1.2 : jumping ? .9 : -Math.sin(phase);
+        const elbow=[12+forward*16,-69+(winning?-27:0)], hand=[elbow[0]+12,elbow[1]-12];
+        line([[9,-84],elbow,hand],skin,8);
+        ellipse(hand[0],hand[1],4,4,skin);
+        // Neck and head.
+        roundRect(-1,-103,12,18,5,skin);
+        ellipse(4,-116,19,23,hairDark,-.13);
+        ellipse(10,-113,15,19,skin,-.1);
+        ellipse(23,-111,4,4,skin);
+        // Blonde side part and locks of hair.
+        ctx.beginPath();ctx.moveTo(-13,-116);ctx.bezierCurveTo(-17,-146,18,-146,25,-123);
+        ctx.quadraticCurveTo(13,-126,7,-135);ctx.quadraticCurveTo(0,-115,-12,-106);
+        ctx.closePath();ctx.fillStyle=hair;ctx.fill();
+        line([[-8,-126],[0,-135],[13,-135]],"#F9DF98",3);
+        ellipse(-4,-107,4,7,hair);
+        // Face in side profile.
+        ellipse(17,-116,1.8,2.1,"#403934");
+        ellipse(20,-108,3.7,2.6,"#F0A68D");
+        line([[17,-104],[21,-105]],"#A95E58",1.4);
+        // A tiny race bib detail.
+        roundRect(2,-76,12,10,2,"#FFFFFF");
+        ctx.font="bold 6px Arial";ctx.textAlign="center";ctx.fillStyle="#795B4C";ctx.fillText("13.1",8,-69);
+        if(winning){line([[0,-94],[8,-75],[15,-94]],"#C38E42",3);ellipse(8,-73,6,6,"#E9BD50");}
+        ctx.restore();
+    }
+
+    function updateHud() {
+        const remain = Math.max(0,Math.ceil(DURATION-elapsed));
+        timeText.textContent=Math.floor(remain/60)+":"+String(remain%60).padStart(2,"0");
+        clearedText.textContent=cleared;
+        speedText.textContent=(speed/245).toFixed(1)+"×";
+        const pct=Math.min(100,Math.floor(elapsed/DURATION*100));
+        percentText.textContent=pct+"%";progress.style.width=pct+"%";
+        progressBg.setAttribute("aria-valuenow",pct);
+    }
+
+    function spawn() {
+        // Pick each obstacle once per race; shuffle the order for replay.
+        if (!obstacleQueue.length) obstacleQueue = obstacles.slice();
+        const index = Math.floor(Math.random()*obstacleQueue.length);
+        const item = obstacleQueue.splice(index,1)[0];
+        hurdles.push({...item,x:W+28,passed:false});
+    }
+
+    function reset() {
+        state="running";elapsed=0;speed=BASE_SPEED;distance=0;elevation=0;velocity=0;
+        cleared=0;hurdles=[];obstacleQueue=obstacles.slice();nextSpawn=1.75;runPhase=0;finishAnimation=0;confetti=[];
+        spawn();overlay.hidden=true;message.classList.remove("win");updateHud();
+        jumpButton.disabled=false;
+    }
+
+    function jump() {
+        if(state!=="running")return;
+        if(elevation <= .01) velocity=675;
+    }
+
+    function showEnd(win) {
+        overlay.hidden=false;
+        message.classList.toggle("win",win);
+        title.textContent=win?"You crossed the finish line!":"Better luck next time";
+        messageText.textContent=win
+            ? "You earned your medal! You completed the full 30-second race and cleared "+cleared+" obstacles."
+            : "You made it "+Math.floor(elapsed)+" seconds and cleared "+cleared+" obstacles. Give it another try!";
+        startButton.textContent=win?"Race again":"Try again";
+        jumpButton.disabled=true;
+        startButton.focus({preventScroll:true});
+    }
+
+    function lose() {
+        state="lost";showEnd(false);
+    }
+
+    function win() {
+        state="won";elapsed=DURATION;updateHud();
+        for(let i=0;i<100;i++)confetti.push({x:W/2+(Math.random()-.5)*140,y:164,vx:(Math.random()-.5)*500,vy:-180-Math.random()*220,c:palette[i%palette.length],spin:Math.random()*7});
+    }
+
+    function update(dt) {
+        if(state==="won"){
+            finishAnimation+=dt;
+            confetti.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=400*dt;p.spin+=dt*4;});
+            if(finishAnimation>1.12 && overlay.hidden)showEnd(true);
+            return;
+        }
+        if(state!=="running")return;
+        // Increasing speed over the full 30-second challenge.
+        elapsed=Math.min(DURATION,elapsed+dt);
+        const fraction=elapsed/DURATION;
+        speed=BASE_SPEED+(MAX_SPEED-BASE_SPEED)*fraction;
+        distance+=speed*dt;runPhase+=dt*(17+fraction*10);
+        if(velocity!==0 || elevation>0){
+            elevation+=velocity*dt;velocity-=1650*dt;
+            if(elevation<=0){elevation=0;velocity=0;}
+        }
+        if(elapsed>=nextSpawn && elapsed<27.0){
+            spawn();
+            nextSpawn=elapsed+(1.85-fraction*.43)+Math.random()*.16;
+        }
+        for(const h of hurdles) {
+            h.x-=speed*dt;
+            // A hurdle overlaps the runner horizontally and she is not
+            // high enough to clear its bar.
+            if(h.x<RUNNER_X+15 && h.x+h.width>RUNNER_X-13 && elevation<h.height-5){
+                lose();updateHud();return;
+            }
+            if(!h.passed && h.x+h.width<RUNNER_X-15){h.passed=true;cleared++;}
+        }
+        hurdles=hurdles.filter(h=>h.x+h.width>-20);
+        updateHud();
+        if(elapsed>=DURATION)win();
+    }
+
+    function draw() {
+        drawScenery();
+        drawFinish();
+        for(const h of hurdles)drawHurdle(h);
+        const runX=state==="won"?RUNNER_X+Math.min(finishAnimation,1.1)*99:RUNNER_X;
+        ellipse(runX,GROUND+5,25-elevation*.06,5,"#745C4D38");
+        drawRunner(runX,GROUND-elevation,runPhase+(state==="won"?finishAnimation*16:0),elevation>0,state==="won");
+        if(state==="won"){
+            for(const p of confetti){
+                ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.spin);ctx.fillStyle=p.c;ctx.fillRect(-4,-2,8,4);ctx.restore();
+            }
+        }
+    }
+
+    function tick(now){
+        const dt=lastTime?Math.min(.12,(now-lastTime)/1000):0;
+        lastTime=now;
+        let remaining=dt;
+        while(remaining>0){
+            const step=Math.min(remaining,1/120);
+            update(step);remaining-=step;
+        }
+        draw();requestAnimationFrame(tick);
+    }
+
+    startButton.addEventListener("click", reset);
+    jumpButton.addEventListener("pointerdown", event=>{event.preventDefault();jump();});
+    jumpButton.addEventListener("click",jump);
+    canvas.addEventListener("pointerdown",jump);
+    document.addEventListener("keydown",event=>{
+        if(event.code==="ArrowUp"||event.code==="Space"){
+            // Preserve normal activation of the focused Start or Replay button.
+            if(event.code==="Space" && event.target===startButton && state!=="running")return;
+            event.preventDefault();
+            if(event.repeat)return;
+            if(state==="ready")reset();else jump();
+        }
+    });
+    // Background tabs do not consume the player's race time.
+    document.addEventListener("visibilitychange",()=>{lastTime=0;});
+    updateHud();requestAnimationFrame(tick);
+    // Race logic and all artwork live in this one file.
+})();
+</script>
+</body>
+</html>

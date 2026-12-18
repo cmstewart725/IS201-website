@@ -1,0 +1,404 @@
+
+/* General Page Styling */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background-color: #F8F5F1;
+    color: #403934;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+
+/* Navigation Bar */
+
+.navigation {
+    background-color: #795B4C;
+    padding: 18px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.brand {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.navigation a {
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    font-size: 14px;
+}
+
+.navigation a:hover {
+    color: #B8D8EB;
+}
+
+
+/* Page Title */
+
+.page-header {
+    text-align: center;
+    padding: 38px 20px 25px;
+}
+
+.page-header h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #795B4C;
+    font-size: 52px;
+    font-weight: normal;
+    margin: 0;
+}
+
+.page-header p {
+    color: #795B4C;
+    font-family: Georgia, serif;
+    font-size: 20px;
+    font-style: italic;
+    margin: 8px 0 0;
+}
+
+
+/* Main Content */
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 15px 30px 45px;
+}
+
+h2 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 32px;
+    font-weight: normal;
+    color: #5B4135;
+    margin: 0 0 22px;
+}
+
+#races h2 {
+    text-align: center;
+}
+
+
+/* Half Marathon Cards */
+
+.race-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.race-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2D8CF;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(91, 65, 53, 0.07);
+}
+
+.race-photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    background-color: #F8F5F1;
+}
+
+.race-photos img {
+    display: block;
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    object-position: center;
+}
+
+.single-photo {
+    grid-template-columns: 1fr;
+}
+
+.race-content {
+    padding: 22px;
+}
+
+.race-content h3 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 24px;
+    line-height: 1.3;
+    color: #5B4135;
+    margin: 12px 0;
+}
+
+.race-content p {
+    font-size: 15px;
+}
+
+.race-content .location {
+    color: #5B4135;
+    font-weight: bold;
+    margin-bottom: 2px;
+}
+
+.race-content .date {
+    color: #795B4C;
+    margin-top: 0;
+    font-size: 14px;
+}
+
+
+/* Race Status Labels */
+
+.race-status {
+    display: inline-block;
+    background-color: #E9E0D8;
+    color: #5B4135;
+    padding: 4px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.upcoming {
+    background-color: #B8D8EB;
+    color: #294F66;
+}
+
+.upcoming-card {
+    border: 2px solid #B8D8EB;
+}
+
+
+/* Content Sections */
+
+.content-section {
+    background-color: #FFFFFF;
+    padding: 35px;
+    margin-top: 35px;
+    border-radius: 12px;
+    border: 1px solid #E2D8CF;
+}
+
+.content-section h2 {
+    padding-bottom: 12px;
+    border-bottom: 3px solid #B8D8EB;
+}
+
+.content-section p {
+    margin-bottom: 22px;
+}
+
+
+/* Lessons Learned List */
+
+.lessons-list {
+    padding-left: 25px;
+}
+
+.lessons-list > li {
+    margin-bottom: 22px;
+}
+
+.lessons-list strong {
+    color: #5B4135;
+}
+
+.lessons-list ul {
+    padding-left: 25px;
+    margin-top: 8px;
+}
+
+.lessons-list ul li {
+    margin-bottom: 4px;
+}
+
+
+/* Embedded YouTube Video */
+
+.video-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-width: 850px;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.video-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+
+/* Interactive Tableau Graph */
+
+.tableau-container {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid #E2D8CF;
+    border-radius: 8px;
+}
+
+.tableau-container iframe {
+    display: block;
+    width: 100%;
+    height: 850px;
+    border: none;
+}
+
+.source {
+    font-size: 13px;
+    color: #795B4C;
+}
+
+.source a {
+    color: #5B4135;
+}
+
+
+/* AI App Section */
+
+.app-section {
+    background-color: #B8D8EB;
+    text-align: center;
+    padding: 40px 25px;
+    border-radius: 12px;
+    margin-top: 35px;
+}
+
+.app-section h2 {
+    color: #294F66;
+}
+
+.app-section p {
+    max-width: 650px;
+    margin: 0 auto 25px;
+    color: #294F66;
+}
+
+
+/* Buttons */
+
+.button {
+    display: inline-block;
+    background-color: #795B4C;
+    color: #FFFFFF;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 13px 26px;
+    border-radius: 6px;
+}
+
+.button:hover {
+    background-color: #5B4135;
+}
+
+
+/* Footer */
+
+footer {
+    background-color: #795B4C;
+    color: #FFFFFF;
+    padding: 25px;
+    text-align: center;
+}
+
+footer p {
+    font-family: Georgia, serif;
+    margin: 0 0 10px;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+footer a {
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+footer a:hover {
+    color: #B8D8EB;
+}
+
+
+/* Mobile and Tablet Layout */
+
+@media (max-width: 900px) {
+
+    .race-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .navigation {
+        justify-content: center;
+    }
+
+    .nav-links {
+        justify-content: center;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .race-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page-header h1 {
+        font-size: 37px;
+    }
+
+    .page-header p {
+        font-size: 17px;
+    }
+
+    .container {
+        padding: 15px 18px 35px;
+    }
+
+    .content-section {
+        padding: 22px;
+    }
+
+    h2 {
+        font-size: 27px;
+    }
+
+    .tableau-container iframe {
+        height: 1000px;
+    }
+
+}
+/* Adjust Surf City photo positioning */
+
+.upcoming-card .race-photos img:first-child {
+    object-position: 55% center;
+}
+
+.upcoming-card .race-photos img:last-child {
+    object-position: 10% center;
+}
